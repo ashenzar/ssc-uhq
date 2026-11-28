@@ -35,7 +35,7 @@ The source is `libbluetooth_jni.so` from the Galaxy S26 Ultra Bluetooth APEX
 - libbluetooth_jni.so has sha256 `108a25d0…e0bb` (14.4 MB, aarch64, stripped). The only way
   to identify its SSC functions is through function-name strings they log.
 
-<br /><details>
+<details>
 <summary><strong>Pipewire graph modes</strong></summary><br />
 
 `ssc-switch status` shows `[profile mode]`, for example `[uhq direct]`.
@@ -53,7 +53,7 @@ The source is `libbluetooth_jni.so` from the Galaxy S26 Ultra Bluetooth APEX
 - **hires.** PipeWire picks the closest allowed rate, so every source gets a clean ratio.
   This is the best default, and ssc-auto switches to it when it detects a hi-res stream.
 
-</details><br /><details>
+</details><details>
 <summary><strong>Hardware used</strong></summary><br />
 
 - ThinkPad (Intel AX201), Manjaro, PipeWire 1.6.8 with a patched bluez5 plugin
@@ -61,7 +61,7 @@ The source is `libbluetooth_jni.so` from the Galaxy S26 Ultra Bluetooth APEX
 - Galaxy Buds3 Pro, capability byte 0x3e
 - Encoder: the native x86_64 helper since 2026-10-26, built with tables extracted from the S24U blob. The fallback is Samsung's S24U `libScalable_Encoder.so` under qemu-aarch64 and systemd-run.
 
-</details><br /><details>
+</details><details>
 <summary><strong>Config files</strong></summary><br />
 
 | File | Purpose |
@@ -89,7 +89,7 @@ cp config/bin/*                                ~/.local/bin/
 systemctl --user daemon-reload && systemctl --user restart wireplumber
 ```
 
-</details><br /><details>
+</details><details>
 <summary><strong>Rebuilding after a PipeWire update</strong></summary><br />
 
 Each PipeWire update requires rebuilding the patched `.so` files in
@@ -127,7 +127,7 @@ The build depends on:
 - openssc's blob helper at `~/.local/libexec/sscenc/aarch64/`, needed for
   `SSCENC_BACKEND=blob` or `tee`
 
-</details><br /><details>
+</details><details>
 <summary><strong>Tools and scripts</strong></summary><br />
 
 | Tool | Purpose |
@@ -137,7 +137,7 @@ The build depends on:
 | `ssc-switch status` | Show the current `[profile mode]` and codec details |
 | `ssc-auto` | Switch graph mode automatically from stream rates (disabled by default) |
 
-</details><br /><details>
+</details><details>
 <summary><strong>Key findings</strong></summary><br />
 
 - The encoder is a pure codec. It does NOT resample, and its rate parameter only affects bit allocation (F26).
@@ -155,7 +155,7 @@ The build depends on:
 - Our decoder decodes, in sync, real frames that a phone sent to the buds, taken from a
   Galaxy A31 btsnoop capture (F50).
 
-</details><br /><details>
+</details><details>
 <summary><strong>Android setup</strong></summary><br />
 
 
@@ -204,7 +204,7 @@ The zip contains Samsung's code, so keep it to yourself. Building it needs
 - The patch is tied to this firmware. It asserts the stock instruction before patching and fails loudly on another build.
 - If zygote restarts without a reboot, the mounts are gone until the next boot.
 
-</details><br /><details>
+</details><details>
 <summary><strong>Building from scratch</strong></summary><br />
 
 The commands below assume you cloned the repos (ssc-uhq, openssc, pipewire-hfp-atbcc-fix)
@@ -257,7 +257,7 @@ cp sscenc/blob/ssc_blob_helper ~/.local/libexec/sscenc/aarch64/
 cp sscenc/blob/shims/*.so ~/.local/libexec/sscenc/shims/
 ```
 
-</details><br /><details>
+</details><details>
 <summary><strong>Building the PipeWire SSC plugin</strong></summary><br />
 
 **1. HFP mic fix (optional):**
@@ -283,7 +283,7 @@ cp build/spa/plugins/bluez5/libspa-codec-bluez5-ssc.so \
    ~/.local/lib/spa-0.2-patched/bluez5/
 ```
 
-</details><br /><details>
+</details><details>
 <summary><strong>Native encoder</strong></summary><br />
 
 `codec/` rebuilds Samsung's encoder natively. `codec/README.md` describes the sources and build.
@@ -303,7 +303,7 @@ Two host decoder binaries are available:
 - `codec/native/build/ssc_native_roundtrip`
 - `codec/native/build/ssc_native_decode`
 
-</details><br /><details>
+</details><details>
 <summary><strong>Installing configs and scripts</strong></summary><br />
 
 ```sh
@@ -328,7 +328,7 @@ nano ~/.config/systemd/user/wireplumber.service.d/sscenc.conf
 systemctl --user daemon-reload && systemctl --user restart wireplumber
 ```
 
-</details><br /><details>
+</details><details>
 <summary><strong>Verifying</strong></summary><br />
 
 ```sh
@@ -336,7 +336,7 @@ ssc-switch status
 pactl list cards | grep SSC
 ```
 
-</details><br /><details>
+</details><details>
 <summary><strong>Files</strong></summary><br />
 
 - `config/` has backed-up configs, scripts and the PipeWire SSC patch.
