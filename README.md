@@ -19,7 +19,7 @@ v1.1 plus a patch series that reproduces `libScalable_Encoder.so` byte for byte.
 runs it natively instead of running the blob under qemu.
 
 Phase 5 brought UHQ to a phone that doesn't support it. On a Galaxy A51, a patched Bluetooth
-stack and the S24U encoder stream UHQ-584 to the buds. See [Galaxy A51](#galaxy-a51-phase-5).
+stack and the S24U encoder stream UHQ-584 to the buds. See [Android Setup](#android-setup).
 
 ## Current state
 - The plugin uses the native encoder rebuild (`SSCENC_BACKEND=native`, `codec/`). It is bit-exact with Samsung's blob and needs no qemu (F46, F47). The blob under qemu is the fallback (`SSCENC_BACKEND=blob`).
@@ -35,8 +35,8 @@ The source is `libbluetooth_jni.so` from the Galaxy S26 Ultra Bluetooth APEX
 - libbluetooth_jni.so has sha256 `108a25d0…e0bb` (14.4 MB, aarch64, stripped). The only way
   to identify its SSC functions is through function-name strings they log.
 
-<details>
-<summary><strong>Pipewire graph modes</strong></summary>
+<br /><details>
+<summary><strong>Pipewire graph modes</strong></summary><br />
 
 `ssc-switch status` shows `[profile mode]`, for example `[uhq direct]`.
 
@@ -53,20 +53,16 @@ The source is `libbluetooth_jni.so` from the Galaxy S26 Ultra Bluetooth APEX
 - **hires.** PipeWire picks the closest allowed rate, so every source gets a clean ratio.
   This is the best default, and ssc-auto switches to it when it detects a hi-res stream.
 
-</details>
-
-<details>
-<summary><strong>Hardware used</strong></summary>
+</details><br /><details>
+<summary><strong>Hardware used</strong></summary><br />
 
 - ThinkPad (Intel AX201), Manjaro, PipeWire 1.6.8 with a patched bluez5 plugin
   (HFP mic fix) and the openssc SSC codec plugin
 - Galaxy Buds3 Pro, capability byte 0x3e
 - Encoder: the native x86_64 helper since 2026-10-26, built with tables extracted from the S24U blob. The fallback is Samsung's S24U `libScalable_Encoder.so` under qemu-aarch64 and systemd-run.
 
-</details>
-
-<details>
-<summary><strong>Config files</strong></summary>
+</details><br /><details>
+<summary><strong>Config files</strong></summary><br />
 
 | File | Purpose |
 |------|---------|
@@ -93,10 +89,8 @@ cp config/bin/*                                ~/.local/bin/
 systemctl --user daemon-reload && systemctl --user restart wireplumber
 ```
 
-</details>
-
-<details>
-<summary><strong>Rebuilding after a PipeWire update</strong></summary>
+</details><br /><details>
+<summary><strong>Rebuilding after a PipeWire update</strong></summary><br />
 
 Each PipeWire update requires rebuilding the patched `.so` files in
 `~/.local/lib/spa-0.2-patched/bluez5/`. There are two patches.
@@ -133,10 +127,8 @@ The build depends on:
 - openssc's blob helper at `~/.local/libexec/sscenc/aarch64/`, needed for
   `SSCENC_BACKEND=blob` or `tee`
 
-</details>
-
-<details>
-<summary><strong>Tools and scripts</strong></summary>
+</details><br /><details>
+<summary><strong>Tools and scripts</strong></summary><br />
 
 | Tool | Purpose |
 |------|---------|
@@ -145,10 +137,8 @@ The build depends on:
 | `ssc-switch status` | Show the current `[profile mode]` and codec details |
 | `ssc-auto` | Switch graph mode automatically from stream rates (disabled by default) |
 
-</details>
-
-<details>
-<summary><strong>Key findings</strong></summary>
+</details><br /><details>
+<summary><strong>Key findings</strong></summary><br />
 
 - The encoder is a pure codec. It does NOT resample, and its rate parameter only affects bit allocation (F26).
 - The buds decode basic-mode SSC at a fixed 48 kHz DAC rate, so native 44100 Hz is not viable (F20).
@@ -165,12 +155,8 @@ The build depends on:
 - Our decoder decodes, in sync, real frames that a phone sent to the buds, taken from a
   Galaxy A31 btsnoop capture (F50).
 
-</details>
-
-</details>
-
-<details>
-<summary><strong>Android setup</strong></summary>
+</details><br /><details>
+<summary><strong>Android setup</strong></summary><br />
 
 
 A Galaxy A51 (SM-A515F, One UI 5.1, firmware A515FXXU8HWK1) streams UHQ-584 to the Buds3
@@ -218,9 +204,8 @@ The zip contains Samsung's code, so keep it to yourself. Building it needs
 - The patch is tied to this firmware. It asserts the stock instruction before patching and fails loudly on another build.
 - If zygote restarts without a reboot, the mounts are gone until the next boot.
 
-</details>
-<details>
-<summary><strong>Building from scratch</strong></summary>
+</details><br /><details>
+<summary><strong>Building from scratch</strong></summary><br />
 
 The commands below assume you cloned the repos (ssc-uhq, openssc, pipewire-hfp-atbcc-fix)
 side by side in one working directory and run them from there, unless a step says otherwise.
@@ -229,8 +214,7 @@ side by side in one working directory and run them from there, unless a step say
 address: the plugin patch's launcher path, `sscenc-blob-run`, `spa-bluez5-fix.conf` and
 `ssc-switch`. `plan-phase4.md` lists their fixes under "Portability" (P1 to P10).
 
-<details>
-<summary><strong>Prerequisites</strong></summary>
+### Prerequisites
 
 ```sh
 sudo pacman -S --needed git meson ninja gcc pkgconf glib2-devel bluez-libs \
@@ -273,10 +257,8 @@ cp sscenc/blob/ssc_blob_helper ~/.local/libexec/sscenc/aarch64/
 cp sscenc/blob/shims/*.so ~/.local/libexec/sscenc/shims/
 ```
 
-</details>
-
-<details>
-<summary><strong>Building the PipeWire SSC plugin</strong></summary>
+</details><br /><details>
+<summary><strong>Building the PipeWire SSC plugin</strong></summary><br />
 
 **1. HFP mic fix (optional):**
 
@@ -301,10 +283,8 @@ cp build/spa/plugins/bluez5/libspa-codec-bluez5-ssc.so \
    ~/.local/lib/spa-0.2-patched/bluez5/
 ```
 
-</details>
-
-<details>
-<summary><strong>Native encoder (recommended, Phase 4)</strong></summary>
+</details><br /><details>
+<summary><strong>Native encoder</strong></summary><br />
 
 `codec/` rebuilds Samsung's encoder natively. `codec/README.md` describes the sources and build.
 Its output is byte-identical to the blob and uses about 2% of a core.
@@ -323,10 +303,8 @@ Two host decoder binaries are available:
 - `codec/native/build/ssc_native_roundtrip`
 - `codec/native/build/ssc_native_decode`
 
-</details>
-
-<details>
-<summary><strong>Installing configs and scripts</strong></summary>
+</details><br /><details>
+<summary><strong>Installing configs and scripts</strong></summary><br />
 
 ```sh
 cd ssc-uhq
@@ -350,20 +328,16 @@ nano ~/.config/systemd/user/wireplumber.service.d/sscenc.conf
 systemctl --user daemon-reload && systemctl --user restart wireplumber
 ```
 
-</details>
-
-<details>
-<summary><strong>Verifying</strong></summary>
+</details><br /><details>
+<summary><strong>Verifying</strong></summary><br />
 
 ```sh
 ssc-switch status
 pactl list cards | grep SSC
 ```
 
-</details>
-
-<details>
-<summary><strong>Files</strong></summary>
+</details><br /><details>
+<summary><strong>Files</strong></summary><br />
 
 - `config/` has backed-up configs, scripts and the PipeWire SSC patch.
 - `plan.md` has the Phase 1 objectives, tasks and acceptance criteria.
