@@ -21,13 +21,19 @@ runs it natively instead of running the blob under qemu.
 Phase 5 brought UHQ to a phone that doesn't support it. On a Galaxy A51, a patched Bluetooth
 stack and the S24U encoder stream UHQ-584 to the buds. See [Galaxy A51](#galaxy-a51-phase-5).
 
-<details open>
-<summary><strong>Current state (2026-10-27)</strong></summary>
-
+## Current state
 - The plugin uses the native encoder rebuild (`SSCENC_BACKEND=native`, `codec/`). It is bit-exact with Samsung's blob and needs no qemu (F46, F47). The blob under qemu is the fallback (`SSCENC_BACKEND=blob`).
 - The default profile is UHQ-584 (584 kbps, 96 kHz codec, bits=34).
 - SPA resample quality is 10 (160 taps, cutoff 0.958, PipeWire 1.6.8's default exp window). Quality 14 (1024 taps) sounded no different (D39).
 - Every profile (uhq-584, uhq-291, uhq-152, basic-229) sounds clean at shift 0 with 44.1k to 96k sources, with Wi-Fi on or off (F41). The old ranking of profiles came from listening with the encoder input too hot (F38.7, F40), so it is withdrawn.
+
+## Source under analysis
+
+The source is `libbluetooth_jni.so` from the Galaxy S26 Ultra Bluetooth APEX
+(`com.android.bt.apex`), firmware S948BXXS3AZF4 (official Samsung FUS download).
+
+- libbluetooth_jni.so has sha256 `108a25d0…e0bb` (14.4 MB, aarch64, stripped). The only way
+  to identify its SSC functions is through function-name strings they log.
 
 <details>
 <summary><strong>Pipewire graph modes</strong></summary>
@@ -165,6 +171,7 @@ The build depends on:
 
 <details>
 <summary><strong>Android setup</strong></summary>
+
 
 A Galaxy A51 (SM-A515F, One UI 5.1, firmware A515FXXU8HWK1) streams UHQ-584 to the Buds3
 Pro: 96 kHz E-mode frames of 660 B, 111 packets/s, one frame per packet. Stock, it only does
@@ -352,19 +359,6 @@ systemctl --user daemon-reload && systemctl --user restart wireplumber
 ssc-switch status
 pactl list cards | grep SSC
 ```
-
-</details>
-
-</details>
-
-<details>
-<summary><strong>Source under analysis</strong></summary>
-
-The source is `libbluetooth_jni.so` from the Galaxy S26 Ultra Bluetooth APEX
-(`com.android.bt.apex`), firmware S948BXXS3AZF4 (official Samsung FUS download).
-
-- libbluetooth_jni.so has sha256 `108a25d0…e0bb` (14.4 MB, aarch64, stripped). The only way
-  to identify its SSC functions is through function-name strings they log.
 
 </details>
 
