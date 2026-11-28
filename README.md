@@ -1,7 +1,6 @@
 # SSC UHQ on Linux: match Samsung's encoder driving logic
 
-<details open>
-<summary><strong>Disclaimer</strong></summary>
+## Disclaimer
 
 > **Disclaimer.** This project does NOT include or distribute Samsung's proprietary
 > `libScalable_Encoder.so` codec. You must extract it yourself from official Samsung
@@ -9,10 +8,7 @@
 > The author did all the reverse engineering documented here for personal interoperability
 > on their own devices, under DMCA §1201(f) and EU Directive 2009/24 Art 6.
 
-</details>
-
-<details open>
-<summary><strong>Goal</strong></summary>
+## Goal
 
 Make SSC UHQ (24-bit, 96 kHz) on the Galaxy Buds3 Pro sound correct from Linux. The method
 is to learn from Samsung's own Bluetooth stack how a phone drives `libScalable_Encoder.so`
@@ -25,8 +21,6 @@ runs it natively instead of running the blob under qemu.
 Phase 5 brought UHQ to a phone that doesn't support it. On a Galaxy A51, a patched Bluetooth
 stack and the S24U encoder stream UHQ-584 to the buds. See [Galaxy A51](#galaxy-a51-phase-5).
 
-</details>
-
 <details open>
 <summary><strong>Current state (2026-10-27)</strong></summary>
 
@@ -36,7 +30,7 @@ stack and the S24U encoder stream UHQ-584 to the buds. See [Galaxy A51](#galaxy-
 - Every profile (uhq-584, uhq-291, uhq-152, basic-229) sounds clean at shift 0 with 44.1k to 96k sources, with Wi-Fi on or off (F41). The old ranking of profiles came from listening with the encoder input too hot (F38.7, F40), so it is withdrawn.
 
 <details>
-<summary><strong>Graph modes</strong></summary>
+<summary><strong>Pipewire graph modes</strong></summary>
 
 `ssc-switch status` shows `[profile mode]`, for example `[uhq direct]`.
 
@@ -56,7 +50,7 @@ stack and the S24U encoder stream UHQ-584 to the buds. See [Galaxy A51](#galaxy-
 </details>
 
 <details>
-<summary><strong>Hardware</strong></summary>
+<summary><strong>Hardware used</strong></summary>
 
 - ThinkPad (Intel AX201), Manjaro, PipeWire 1.6.8 with a patched bluez5 plugin
   (HFP mic fix) and the openssc SSC codec plugin
@@ -136,7 +130,7 @@ The build depends on:
 </details>
 
 <details>
-<summary><strong>Tools</strong></summary>
+<summary><strong>Tools and scripts</strong></summary>
 
 | Tool | Purpose |
 |------|---------|
@@ -170,25 +164,21 @@ The build depends on:
 </details>
 
 <details>
-<summary><strong>Galaxy A51 (Phase 5)</strong></summary>
+<summary><strong>Android setup</strong></summary>
 
 A Galaxy A51 (SM-A515F, One UI 5.1, firmware A515FXXU8HWK1) streams UHQ-584 to the Buds3
 Pro: 96 kHz E-mode frames of 660 B, 111 packets/s, one frame per packet. Stock, it only does
 basic 48k. The user reports it sounds clean, and the frames decode with 0 errors on the PC
 (F55, F56). `plan-phase5-a51.md` has the patch table and the test procedure.
 
-<details>
-<summary><strong>What it needs</strong></summary>
+### Prerequisite
 
 An unlocked bootloader and Magisk root. Flash only the Magisk-patched
 `boot.img` and keep the stock vbmeta, because a custom vbmeta doesn't boot. You also need
 two files from firmware you own: the A51's `libbluetooth_jni.so` from the
 `com.android.btservices` APEX (sha256 `e2228cc1…6943`) and the S24 Ultra encoder (above).
 
-</details>
-
-<details>
-<summary><strong>Build and install</strong></summary>
+### Build and install
 
 ```sh
 tools/a51_build_module.sh
@@ -200,19 +190,13 @@ adb reboot
 The zip contains Samsung's code, so keep it to yourself. Building it needs
 `aarch64-linux-gnu-{as,ld,objcopy}`, `javac` and `d8` from Google's `r8.jar`.
 
-</details>
-
-<details>
-<summary><strong>What the module does at boot</strong></summary>
+### What the module does at boot
 
 - It checks that both stock files match the firmware the patch was built for. If not, it mounts nothing.
 - It bind-mounts the patched stack (`tools/a51_patch_jni.py`, v14) and the S24U encoder inside zygote's mount namespace, then restarts Bluetooth.
 - It watches for an SSC stream set up at 48 kHz. The watcher reconnects the buds and gets UHQ (F57). Expect a few seconds of dropout after connection.
 
-</details>
-
-<details>
-<summary><strong>What the patch changes</strong></summary>
+### What the patch changes
 
 - The phone sends and advertises the UHQ2 flag (config 0x0e).
 - With UHQ2, the codec, track and encoder rates become 96 kHz. The 96k bitrate table becomes 584/584/291/152k.
@@ -221,19 +205,13 @@ The zip contains Samsung's code, so keep it to yourself. Building it needs
 - The input is shifted right by 8 (Q31 to 2^23) before `ssc_encode`, matching the Linux plugin's `SSCENC_INPUT_SHIFT=0`.
 - User sample-rate and bit-depth preferences are ignored for SSC.
 
-</details>
-
-<details>
-<summary><strong>Limits</strong></summary>
+### Limits
 
 - The source file's sample rate never changes the mode. AudioFlinger resamples to the active link rate (F56).
 - The patch is tied to this firmware. It asserts the stock instruction before patching and fails loudly on another build.
 - If zygote restarts without a reboot, the mounts are gone until the next boot.
 
 </details>
-
-</details>
-
 <details>
 <summary><strong>Building from scratch</strong></summary>
 
@@ -252,10 +230,7 @@ sudo pacman -S --needed git meson ninja gcc pkgconf glib2-devel bluez-libs \
   sbc libusb opus liblc3 qemu-user-static aarch64-linux-gnu-gcc
 ```
 
-</details>
-
-<details>
-<summary><strong>Obtaining the encoder</strong></summary>
+### Obtaining the encoder
 
 Samsung's `libScalable_Encoder.so` is proprietary and this repo does not include it. You must
 extract it from official firmware for a Samsung device you own.
@@ -279,10 +254,9 @@ Known working encoders:
 - Galaxy A31 (A315GDXS5DWK2), sha256 `b923b408...5959`, basic modes only
 - Galaxy A51 (A515FXXU8HWK1), sha256 `9248e264...b461`, basic modes only
 
-</details>
+### Building the blob helper (qemu bridge)
 
-<details>
-<summary><strong>Building the blob helper (qemu bridge)</strong></summary>
+Use it to run the extracted blob encoder (native ARM) in your linux setup (x86_64) via Qemu virtualization. It works but uses a lot of cpu.
 
 ```sh
 git clone https://github.com/sachk/openssc && cd openssc
